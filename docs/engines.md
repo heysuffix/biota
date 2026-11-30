@@ -42,7 +42,7 @@ Copy the shared EcoWorld.cs and `integrations/godot/Ecosystem.cs` into a Godot .
 
 ## What is tested
 
-The C ABI tests use a real C compiler and run on every platform in CI. Unity, Godot and Unreal adapters ship as source; build them with your editor version. The repository contains no engine assets or binaries.
+The C ABI tests compile and run real C consumers. Unity, Godot and Unreal adapters ship as source; build them with your editor version. The repository contains no engine assets or binaries.
 
 ## Package staging and compatibility
 

@@ -5,11 +5,18 @@
 **Ecosystem simulation for games.**<br>
 Terrain, water, weather, plants and wildlife in a C++17 library that steps one day at a time and never takes over your game loop.
 
-[![Build](https://github.com/heysuffix/biota/actions/workflows/build.yml/badge.svg)](https://github.com/heysuffix/biota/actions/workflows/build.yml)
 [![Version](https://img.shields.io/github/v/tag/heysuffix/biota?label=version&color=2f7d6d)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f7d6d.svg)](LICENSE)
-![C++17](https://img.shields.io/badge/C%2B%2B-17-3a5f8f.svg)
+![C++17](https://img.shields.io/badge/C%2B%2B-17-3a5f8f.svg?logo=cplusplus&logoColor=white)
+![CMake](https://img.shields.io/badge/CMake-3.16%2B-3a5f8f.svg?logo=cmake&logoColor=white)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20Web-555.svg)
+
+[![Unity](https://img.shields.io/badge/Unity-1f2d33?logo=unity&logoColor=white)](docs/engines.md#unity)
+[![Unreal Engine 5](https://img.shields.io/badge/Unreal%20Engine%205-1f2d33?logo=unrealengine&logoColor=white)](docs/engines.md#unreal-engine-5)
+[![Godot 4](https://img.shields.io/badge/Godot%204-1f2d33?logo=godotengine&logoColor=white)](docs/engines.md#godot-4-net)
+[![WebAssembly](https://img.shields.io/badge/WebAssembly-1f2d33?logo=webassembly&logoColor=white)](docs/engines.md#landscape-in-a-browser)
+[![.NET](https://img.shields.io/badge/.NET-1f2d33?logo=dotnet&logoColor=white)](integrations/dotnet)
+[![Python](https://img.shields.io/badge/Python-1f2d33?logo=python&logoColor=white)](tools)
 
 [Quick start](#quick-start) · [Models](#pick-a-model) · [Engines](#engines-and-hosts) · [Docs](#documentation) · [Support](#support)
 
@@ -100,15 +107,15 @@ A farming sim might only need `World`. A colony game with regional droughts fits
 
 ## Engines and hosts
 
-| Host | How | Status |
-| :-- | :-- | :-- |
-| C / C++ | Link `Eco::eco`, or the C ABI in `eco/native.h`, `eco/land_native.h`, `eco/system_native.h` | Tested in CI on Linux, Windows, macOS |
-| .NET | Bindings in [`integrations/dotnet`](integrations/dotnet) | Tested in CI |
-| Python | ctypes clients in [`tools/`](tools) | Tested in CI |
-| WebAssembly | Landscape runtime in a worker, [`integrations/web`](integrations/web) | Runs in browser |
-| Godot 4 | C# adapters, or a Landscape GDExtension | Runs on Linux |
-| Unity | C# components and checkpoint importer | Source adapter |
-| Unreal Engine 5 | Plugin with Blueprint components | Source adapter |
+| Host | What you get |
+| :-- | :-- |
+| C / C++ | Link `Eco::eco`, or use the C ABI in `eco/native.h`, `eco/land_native.h` and `eco/system_native.h` |
+| .NET | P/Invoke bindings in [`integrations/dotnet`](integrations/dotnet) |
+| Python | ctypes clients and command-line tools in [`tools/`](tools) |
+| WebAssembly | Landscape runtime in a web worker, [`integrations/web`](integrations/web) |
+| Godot 4 | C# adapters, or a Landscape GDExtension |
+| Unity | C# components and a checkpoint importer, as source |
+| Unreal Engine 5 | Plugin with Blueprint components, as source |
 
 Stage the engine packages from an install:
 
