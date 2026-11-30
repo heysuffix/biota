@@ -5,8 +5,8 @@
 **Ecosystem simulation for games.**<br>
 Terrain, water, weather, plants and wildlife in a C++17 library that steps one day at a time and never takes over your game loop.
 
-[![Build](https://github.com/heysuffix/biocy/actions/workflows/build.yml/badge.svg)](https://github.com/heysuffix/biocy/actions/workflows/build.yml)
-[![Version](https://img.shields.io/github/v/tag/heysuffix/biocy?label=version&color=2f7d6d)](CHANGELOG.md)
+[![Build](https://github.com/heysuffix/biota/actions/workflows/build.yml/badge.svg)](https://github.com/heysuffix/biota/actions/workflows/build.yml)
+[![Version](https://img.shields.io/github/v/tag/heysuffix/biota?label=version&color=2f7d6d)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2f7d6d.svg)](LICENSE)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-3a5f8f.svg)
 ![Platforms](https://img.shields.io/badge/platforms-Linux%20%7C%20Windows%20%7C%20macOS%20%7C%20Web-555.svg)
