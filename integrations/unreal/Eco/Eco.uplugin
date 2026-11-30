@@ -1,0 +1,21 @@
+{
+  "FileVersion": 3,
+  "Version": 3,
+  "VersionName": "0.3.0",
+  "FriendlyName": "Biota",
+  "Description": "Native ecosystem simulation",
+  "Category": "Simulation",
+  "CanContainContent": false,
+  "Modules": [
+    {
+      "Name": "EcoRuntime",
+      "Type": "Runtime",
+      "LoadingPhase": "Default",
+      "PlatformAllowList": [
+        "Win64",
+        "Linux",
+        "Mac"
+      ]
+    }
+  ]
+}

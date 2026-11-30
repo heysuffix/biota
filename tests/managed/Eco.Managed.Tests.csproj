@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../integrations/dotnet/EcoWorld.cs" Link="EcoWorld.cs" />
+    <Compile Include="../../integrations/dotnet/EcoLandscape.cs" Link="EcoLandscape.cs" />
+    <Compile Include="../../integrations/dotnet/EcoCoupled.cs" Link="EcoCoupled.cs" />
+  </ItemGroup>
+</Project>

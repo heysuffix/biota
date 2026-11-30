@@ -1,0 +1,10 @@
+#include <eco/coarse.hpp>
+#include <stdexcept>
+#include <iostream>
+using namespace eco;
+namespace {
+void check(bool ok,const char* msg){if(!ok)throw std::runtime_error(msg);}
+ecosystem::Ecosystem fixture(bool divergent){landscape::Config cfg;cfg.rain=0;cfg.evaporation=0;cfg.ignition=0;landscape::Landscape land(cfg);for(int x=0;x<40;++x)land.insert({x,0},{});ecosystem::Ecosystem w(std::move(land),512);ecosystem::Species s;s.id=1;s.food=0;s.thirst=0;s.breeding=0;s.metabolism=divergent?1:0;w.register_species(s);for(unsigned i=0;i<128;++i){fauna::Animal a;a.species=1;a.position={(i<16?0:32)*1024+512,512};a.carbon=200;a.nitrogen=20;a.energy=500;a.age=30;a.female=i%2;if(divergent)a.genome.alleles[0]={static_cast<unsigned short>(i%4<2?500:1500),static_cast<unsigned short>(i%4<2?500:1500)};w.spawn(a);}return w;}
+void run(){auto w=fixture(false);auto near=w.population().handles().front();auto far=w.population().handles().back();auto mixed=scaling::CohortWorld::hybrid(w);auto t=mixed.totals();auto audit=mixed.focus_checked({{0,0}},4,2,3,0);check(audit.accepted()&&mixed.individual_count()==16&&mixed.aggregate_count()==112&&mixed.group_count()==2,"mixed resolution");check(mixed.individuals().contains(near)&&!mixed.individuals().contains(far),"identity scope");check(mixed.totals().carbon==t.carbon&&mixed.totals().nitrogen==t.nitrogen,"transition stocks");mixed.step();auto copy=scaling::CohortWorld::load(mixed.save());check(copy.expiry()==3&&copy.individual_count()==16,"mixed checkpoint");copy.step(2);mixed.step(1);check(copy.save()==mixed.save(),"mixed replay");copy.step();check(copy.expiry()==0&&copy.individual_count()==128&&copy.individuals().contains(near),"expiry promotion");auto bad=scaling::CohortWorld::hybrid(fixture(true));auto rejected=bad.focus_checked({{0,0}},4,2,3,0);check(!rejected.accepted()&&bad.individual_count()==128&&!bad.aggregate_count(),"audit fallback");auto old=scaling::CohortWorld::compact(w);check(scaling::CohortWorld::load(old.save()).save()==old.save(),"v1 compatibility");}
+}
+int main(){try{run();std::cout<<"hybrid cohort regression passed\n";}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

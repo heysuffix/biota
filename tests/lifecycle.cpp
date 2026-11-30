@@ -1,0 +1,15 @@
+#include <eco/ecosystem.hpp>
+#include <iostream>
+#include <stdexcept>
+namespace {
+using namespace eco;
+void check(bool b,const char* m){if(!b)throw std::runtime_error(m);}
+landscape::Landscape field(){landscape::Config c;c.rain=0;c.evaporation=0;c.ignition=0;c.seasonal_amplitude=0;landscape::Landscape l(c);for(int x=0;x<6;++x){landscape::Cell cell;cell.surface=1000+1000*x;cell.permeability=0;l.insert({x,0},cell);}return l;}
+fauna::Animal animal(bool female,unsigned age=30){fauna::Animal a;a.species=1;a.carbon=200;a.nitrogen=20;a.energy=500;a.female=female;a.age=age;return a;}
+ecosystem::Species species(){ecosystem::Species s;s.id=1;s.food=0;s.thirst=0;s.metabolism=0;s.breeding=1000;s.gestation_days=2;s.memory_days=10;return s;}
+void balance(ecosystem::Ecosystem& e){auto b=e.totals();e.step();auto a=e.totals();auto f=e.flux();check(b.carbon+f.land.assimilation+f.aquatic.carbon_in==a.carbon+f.respiration+f.land.respiration+f.land.combustion+f.aquatic.carbon_out&&b.nitrogen==a.nitrogen+f.land.nitrogen_emission+f.aquatic.nitrogen_out,"lifecycle budget");}
+void gestation(){ecosystem::Ecosystem e(field(),32);e.register_species(species());auto mother=e.spawn(animal(true));auto father=e.spawn(animal(false));balance(e);check(e.state(mother).pregnancy&&e.population().size()==2&&e.state(mother).pregnancy->due==3,"conception reserves");check(e.population().get(mother).carbon==180&&e.population().get(father).carbon==180,"parent allocation");auto image=e.save();check(image.find("ECO-SYSTEM 2 ")==0,"new format");auto restored=ecosystem::Ecosystem::load(image);for(int day=2;day<=3;++day){balance(e);balance(restored);check(e.state_image()==restored.state_image(),"gestation restore");}check(e.flux().births==1&&!e.state(mother).pregnancy&&e.population().size()==3,"due birth");for(auto h:e.population().handles())if(!(h==mother)&&!(h==father))check(e.population().get(h).mother==mother&&e.population().get(h).father==father,"pedigree");check(e.state(mother).memories.size()>=2,"multi-site memory");}
+void death(){ecosystem::Ecosystem e(field(),32);auto s=species();s.lifespan=32;s.gestation_days=5;e.register_species(s);auto mother=e.spawn(animal(true));e.spawn(animal(false,25));balance(e);check(bool(e.state(mother).pregnancy),"pregnancy before death");balance(e);check(!e.population().contains(mother)&&e.population().size()==1&&e.flux().births==0,"maternal death");}
+void traits(){ecosystem::Ecosystem e(field());auto s=species();s.breeding=0;s.metabolism=10;s.juvenile_metabolism=500;s.thirst=10;e.register_species(s);auto a=animal(false,1);a.genome.alleles[0]={1500,1500};a.genome.alleles[3]={500,500};auto h=e.spawn(a);balance(e);check(e.flux().respiration==7&&e.flux().drinking==5&&e.population().get(h).carbon==193,"juvenile and hereditary rates");for(int i=0;i<12;++i)balance(e);check(e.state(h).memories.size()<=4,"memory bound");check(ecosystem::Ecosystem::load(e.save()).save()==e.save(),"memory round trip");}
+}
+int main(){try{gestation();death();traits();std::cout<<"lifecycle regression passed\n";}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biota Landscape</title>
+<style>
+:root{color-scheme:dark;font:15px system-ui;background:#18211e;color:#e5eee8}
+body{max-width:900px;margin:auto;padding:24px}h1{font-weight:600}section{margin:20px 0}
+button,input{font:inherit;margin:4px;padding:8px}button{cursor:pointer}
+canvas{width:100%;height:auto;background:#111815;border:1px solid #45534b;image-rendering:pixelated}
+pre{white-space:pre-wrap}#status{min-height:24px;color:#a8c6b2}
+</style>
+</head>
+<body>
+<h1>Biota Landscape</h1>
+<p>Load a compiled landscape checkpoint. Each step advances the native landscape simulation by one day.</p>
+<section><label>Checkpoint <input id="file" type="file" accept=".eco,.bytes"></label><button id="step" disabled>Step one day</button><button id="save" disabled>Save checkpoint</button></section>
+<div id="status" role="status">Waiting for a checkpoint.</div>
+<canvas id="map" width="800" height="480" aria-label="Landscape preview"></canvas>
+<pre id="stats"></pre>
+<p>Blue: surface water. Green: vegetation cohorts. Orange: fire. The preview is limited to 4,096 cells.</p>
+<script type="module">
+const $ = id => document.getElementById(id);
+const worker = new Worker('./landscape-worker.mjs', {type:'module'});
+let id = 0, busy = false, loaded = false;
+const requests = new Map();
+worker.onmessage = ({data}) => {
+    const request = requests.get(data.id);
+    if (!request) return;
+    requests.delete(data.id);
+    if (data.error) request.reject(new Error(data.error));
+    else request.resolve(data.result);
+};
+worker.onerror = e => {
+    for (const r of requests.values()) r.reject(new Error(e.message || 'Worker failed'));
+    requests.clear();
+    $('status').textContent = e.message || 'Worker failed';
+};
+function call(method, args=[], transfer=[]) {
+    return new Promise((resolve,reject) => {
+        const key = ++id;
+        requests.set(key,{resolve,reject});
+        try { worker.postMessage({id:key,method,args},transfer); }
+        catch (error) { requests.delete(key); reject(error); }
+    });
+}
+function controls() {
+    $('file').disabled=busy;
+    $('step').disabled=$('save').disabled=busy||!loaded;
+}
+async function action(fn) {
+    if (busy) return;
+    busy=true; controls();
+    try { await fn(); }
+    catch(e) { $('status').textContent=e.message; }
+    finally { busy=false; controls(); }
+}
+async function render(info) {
+    $('stats').textContent=JSON.stringify(info,null,2);
+    const {cells}=await call('cells',[0,4096]);
+    const canvas=$('map'), ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (!cells.length) return;
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for (const c of cells) {minX=Math.min(minX,c.x);minY=Math.min(minY,c.y);maxX=Math.max(maxX,c.x);maxY=Math.max(maxY,c.y);}
+    const s=Math.min(canvas.width/(maxX-minX+1),canvas.height/(maxY-minY+1));
+    for (const c of cells) {
+        const water=Math.min(255,Math.floor(Math.log2(Number(c.surface)+1)*18));
+        ctx.fillStyle=c.fire?'#e68b39':'rgb(30,'+Math.min(220,65+c.cohorts*18)+','+water+')';
+        ctx.fillRect((c.x-minX)*s,(c.y-minY)*s,Math.max(1,s),Math.max(1,s));
+    }
+}
+$('file').onchange=()=>action(async()=>{
+    const file=$('file').files[0]; if(!file)return;
+    if(file.size<24||file.size>256*1024*1024+24)throw new Error('Checkpoint size limit');
+    const bytes=await file.arrayBuffer();
+    const info=await call('load',[bytes],[bytes]);
+    loaded=true; await render(info); $('status').textContent='Checkpoint loaded';
+});
+$('step').onclick=()=>action(async()=>{await render(await call('step',[1]));$('status').textContent='Day advanced';});
+$('save').onclick=()=>action(async()=>{
+    const bytes=await call('save');
+    const url=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}));
+    const a=document.createElement('a');a.href=url;a.download='landscape.eco';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+</script>
+</body>
+</html>

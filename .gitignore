@@ -1,0 +1,18 @@
+# Build and installation outputs
+/build/
+/build-*/
+/out/
+/install/
+/engine-packages/
+CMakeUserPresets.json
+**/bin/
+**/obj/
+
+# Local editor and interpreter state
+.vs/
+.idea/
+.vscode/
+**/__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

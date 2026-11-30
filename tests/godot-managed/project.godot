@@ -1,0 +1,12 @@
+config_version=5
+
+[application]
+config/name="EcoAcceptance"
+run/main_scene="res://Acceptance.tscn"
+config/features=PackedStringArray("C#")
+
+[dotnet]
+project/assembly_name="EcoAcceptance"
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

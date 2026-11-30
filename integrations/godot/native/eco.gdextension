@@ -1,0 +1,15 @@
+[configuration]
+entry_symbol = "eco_library_init"
+compatibility_minimum = "4.2"
+reloadable = false
+
+[libraries]
+linux.x86_64 = "res://bin/libeco_godot.so"
+linux.arm64 = "res://bin/libeco_godot.so"
+windows.x86_64 = "res://bin/eco_godot.dll"
+macos = "res://bin/libeco_godot.dylib"
+
+[dependencies]
+linux = { "res://bin/libeco_native.so": "" }
+windows = { "res://bin/eco_native.dll": "" }
+macos = { "res://bin/libeco_native.dylib": "" }

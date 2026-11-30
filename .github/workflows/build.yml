@@ -1,0 +1,95 @@
+name: Build
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            platform: Linux
+            architecture: x64
+            library: lib/libeco_native.so
+          - os: windows-latest
+            platform: Win64
+            architecture: x64
+            library: bin/eco_native.dll
+          - os: macos-15
+            platform: Mac
+            architecture: arm64
+            library: lib/libeco_native.dylib
+          - os: macos-15-intel
+            platform: Mac
+            architecture: x64
+            library: lib/libeco_native.dylib
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - run: python tools/check_adapters.py
+      - name: Build, test and install the SDK
+        run: python tools/check_sdk.py "${{ runner.temp }}/eco-native" --jobs 3
+      - run: python tools/eco_scenario.py examples/landscape.json "${{ runner.temp }}/eco-native/landscape.eco"
+      - name: Exercise managed checkpoint continuation
+        run: dotnet run --project tests/managed/Eco.Managed.Tests.csproj --configuration Release -- "${{ runner.temp }}/eco-native/install/${{ matrix.library }}" "${{ runner.temp }}/eco-native/landscape.eco"
+      - run: cmake -S . -B build-shared -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=ON -DECO_REQUIRE_PYTHON_TESTS=ON
+      - run: cmake --build build-shared --config Release --parallel 3
+      - run: ctest --test-dir build-shared -C Release --output-on-failure --no-tests=error --timeout 1800
+      - run: python tools/stage_engines.py "${{ runner.temp }}/eco-native/install" engine-packages --platform ${{ matrix.platform }}
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: biota-report-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: |
+            ${{ runner.temp }}/eco-native/report.json
+            ${{ runner.temp }}/eco-native/*.log
+      - uses: actions/upload-artifact@v6
+        with:
+          name: biota-sdk-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: |
+            ${{ runner.temp }}/eco-native/Biota-development.zip
+            engine-packages
+  full-sanitizers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sanitizer: address,undefined
+            cc: clang
+            cxx: clang++
+          - sanitizer: thread
+            cc: gcc
+            cxx: g++
+    env:
+      CC: ${{ matrix.cc }}
+      CXX: ${{ matrix.cxx }}
+      ASAN_OPTIONS: halt_on_error=1
+      UBSAN_OPTIONS: halt_on_error=1
+      TSAN_OPTIONS: halt_on_error=1
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Configure complete native library
+        shell: bash
+        run: |
+          flags="-O1 -g -Wall -Wextra -Wpedantic -Werror -fno-omit-frame-pointer -fsanitize=${{ matrix.sanitizer }}"
+          cmake -S . -B build-san -DCMAKE_BUILD_TYPE=Debug -DECO_REQUIRE_PYTHON_TESTS=ON -DECO_TEST_PYTHON_NATIVE=OFF -DCMAKE_C_FLAGS_DEBUG="$flags" -DCMAKE_CXX_FLAGS_DEBUG="$flags" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=${{ matrix.sanitizer }}" -DCMAKE_SHARED_LINKER_FLAGS="-fsanitize=${{ matrix.sanitizer }}"
+      - run: cmake --build build-san --parallel 2
+      - run: ctest --test-dir build-san --output-on-failure --no-tests=error --timeout 300

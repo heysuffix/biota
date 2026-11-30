@@ -1,0 +1,11 @@
+#include <eco/scale.hpp>
+#include <iostream>
+#include <stdexcept>
+using namespace eco;
+namespace {
+void check(bool b,const char* m){if(!b)throw std::runtime_error(m);}
+void cohort(){std::vector<fauna::Animal> animals;for(unsigned i=0;i<100;++i){fauna::Animal a;a.species=1;a.carbon=100+i;a.nitrogen=i;a.energy=2*i;a.age=30+i%30;a.genome.alleles[0][0]=500+i;animals.push_back(a);}auto c=scaling::Cohort::aggregate(animals),original=c;auto other=c.split(37);check(c.count==63&&other.count==37,"split count");c.merge(other);check(c.carbon==original.carbon&&c.nitrogen==original.nitrogen&&c.energy==original.energy&&c.age_sum==original.age_sum&&c.alleles==original.alleles,"merge balance");auto round=scaling::Cohort::aggregate(c.materialize());check(round.carbon==c.carbon&&round.nitrogen==c.nitrogen&&round.alleles==c.alleles&&round.age_sum==c.age_sum,"materialization balance");}
+void scheduler(){streaming::Atlas a,b;a.insert({0,0},{});b.insert({100,0},{});scaling::Scheduler s;s.add(1,std::move(a),true);s.add(2,std::move(b));check(s.advance(5,6)==6&&s.region(1).day()==5&&s.region(2).day()==1,"priority and budget");auto f=s.freshness(2);check(f.target==5&&f.day==1&&f.upper_bound.carbon>=f.last_known.carbon,"stale bound");check(s.advance(5,4)==4&&s.region(2).day()==5,"catchup");streaming::Atlas c;c.insert({16,0},{});try{s.add(3,std::move(c));throw std::runtime_error("adjacent shards accepted");}catch(const std::invalid_argument&){} }
+void experiment(){scaling::Factory factory=[](std::uint64_t seed,double param){landscape::Config c;c.seed=seed;c.rain=0;c.evaporation=0;c.ignition=0;landscape::Landscape l(c);landscape::Cell soil;soil.surface=static_cast<landscape::Amount>(param);l.insert({0,0},soil);return ecosystem::Ecosystem(std::move(l));};scaling::Metric metric=[](const ecosystem::Ecosystem& e){return static_cast<double>(e.totals().water);};auto s=scaling::sensitivity(factory,metric,42,8,3,100,200);check(s.effects.mean==100&&s.effects.standard_deviation==0,"paired sensitivity");auto fit=scaling::calibrate(factory,metric,42,8,3,{100,200,300},210);check(fit.parameter==200&&fit.rmse==10,"grid fit");}
+}
+int main(){try{cohort();scheduler();experiment();std::cout<<"scaling and experiment regression passed\n";}catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

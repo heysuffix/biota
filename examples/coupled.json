@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "landscape": {
+    "version": 1,
+    "config": {
+      "seed": 17,
+      "ignition": 0
+    },
+    "species": [
+      {
+        "id": 1,
+        "layer": 0
+      },
+      {
+        "id": 2,
+        "layer": 3,
+        "acclimation_limit": 20
+      }
+    ],
+    "biomes": {
+      "valley": {
+        "surface": 6000,
+        "groundwater": 8000,
+        "mineral_n": 1200
+      },
+      "ridge": {
+        "surface": 1000,
+        "mineral_n": 400,
+        "permeability": 200
+      }
+    },
+    "grid": {
+      "origin": [
+        -1,
+        -1
+      ],
+      "stride": 1,
+      "rows": [
+        [
+          {
+            "biome": "ridge",
+            "elevation": 60
+          },
+          {
+            "biome": "valley",
+            "elevation": 10
+          }
+        ],
+        [
+          {
+            "biome": "valley",
+            "elevation": 5
+          },
+          null
+        ]
+      ]
+    },
+    "cells": [
+      {
+        "x": 0,
+        "y": 0,
+        "biome": "valley",
+        "cohorts": [
+          {
+            "species": 1,
+            "carbon": 300,
+            "nitrogen": 30
+          },
+          {
+            "species": 2,
+            "carbon": 500,
+            "nitrogen": 50
+          }
+        ]
+      }
+    ]
+  },
+  "population_capacity": 64,
+  "species": [
+    {
+      "id": 1,
+      "breeding": 0
+    }
+  ],
+  "strains": [
+    {
+      "id": 1
+    }
+  ],
+  "animals": [
+    {
+      "animal": {
+        "species": 1,
+        "x": 0,
+        "y": 0,
+        "carbon": 100,
+        "nitrogen": 10,
+        "energy": 400
+      },
+      "infections": [
+        1
+      ]
+    }
+  ],
+  "water": [
+    {
+      "id": 1,
+      "body": {
+        "water": 500,
+        "oxygen": 100,
+        "producer_c": 30,
+        "producer_n": 3
+      }
+    }
+  ],
+  "ports": [
+    {
+      "cell": [
+        0,
+        0
+      ],
+      "body": 1,
+      "fraction": 100
+    }
+  ]
+}
